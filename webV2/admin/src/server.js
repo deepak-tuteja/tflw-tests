@@ -90,6 +90,8 @@ app.use((err, req, res, next) => {
 });
 
 const port = process.env.PORT ?? 3000;
-app.listen(port, () => {
+// Express 5 hands a listen error, such as a port already in use, to this callback.
+app.listen(port, (err) => {
+  if (err) throw err;
   console.log(`webV2 admin console listening on :${port}`);
 });
