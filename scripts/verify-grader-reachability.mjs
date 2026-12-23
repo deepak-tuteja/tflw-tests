@@ -106,10 +106,15 @@ function packageCommands() {
   return Object.values(pkg.scripts ?? {});
 }
 
-/** Only `run:` lines. Everything else in a workflow is prose to this gate. */
+/**
+ * Only `run:` lines, from every workflow. This read `ci.yml` alone until `M271`, when the first script
+ * whose only caller is `deps-weekly.yml` was reported as reachable from nothing.
+ */
 function ciCommands() {
-  const yml = readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
-  return yml.split('\n').filter((l) => /^\s*(run:|-\s*run:)/.test(l) || /^\s{6,}\S/.test(l));
+  const dir = path.join(ROOT, '.github', 'workflows');
+  return readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort()
+    .flatMap((f) => readFileSync(path.join(dir, f), 'utf8').split('\n'))
+    .filter((l) => /^\s*(run:|-\s*run:)/.test(l) || /^\s{6,}\S/.test(l));
 }
 
 export function unreachable(files, haystacks) {
@@ -176,6 +181,8 @@ function selfTest() {
       () => phaseCommands().length > 20],
     ['package.json contributes commands',
       () => packageCommands().length > 20],
+    ['a script only the weekly workflow runs is reachable, so every workflow is read',
+      () => unreachable(['weekly-issue.mjs'], ciCommands()).length === 0],
     ['every EXEMPT entry names a file that exists',
       () => Object.keys(EXEMPT).every((f) => corpus().includes(f))],
     // `M178-04`. This is the control the gate shipped without: it was green on the machine that wrote
