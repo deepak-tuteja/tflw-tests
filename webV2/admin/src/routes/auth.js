@@ -13,7 +13,8 @@ router.get('/login', (req, res) => {
 router.post(
   '/login',
   asyncRoute(async (req, res) => {
-    const { email, password } = req.body;
+    // Express 5 leaves `req.body` undefined when a request has no form data.
+    const { email, password } = req.body ?? {};
     let login;
     try {
       login = await apiRequest(null, 'POST', '/auth/session-login', { email, password });
