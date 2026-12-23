@@ -5,6 +5,11 @@
 # Majors are left out of the groups (2026-09-27): a grouped PR carrying TypeScript 5.9 -> 7.0 or
 # NestJS 11 -> 12 is a migration inside a bump, and one red major blocked every harmless minor
 # beside it. A major arrives as its own pull request and is taken as its own piece of work.
+# Three open npm pull requests per lockfile, not one (tflw `M271`, `D1460`): a major waiting for its own
+# piece of work used to hold the only slot, and the grouped minors and patches behind it — the ones
+# that carry the security fixes — never arrived. It happened in three of these trees at once.
+# TypeScript majors are taken by hand, in both repositories together (`D1462`), and `@types/node`
+# stays on the Node the images run (`D1464`).
 version: 2
 updates:
   - package-ecosystem: npm
@@ -16,7 +21,12 @@ updates:
       npm:
         patterns: ['*']
         update-types: ['minor', 'patch']
-    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    open-pull-requests-limit: 3
   - package-ecosystem: npm
     directory: /apiV2
     schedule:
@@ -26,7 +36,12 @@ updates:
       npm:
         patterns: ['*']
         update-types: ['minor', 'patch']
-    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    open-pull-requests-limit: 3
   - package-ecosystem: npm
     directory: /inventory-service
     schedule:
@@ -36,7 +51,12 @@ updates:
       npm:
         patterns: ['*']
         update-types: ['minor', 'patch']
-    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    open-pull-requests-limit: 3
   - package-ecosystem: npm
     directory: /webV2
     schedule:
@@ -46,7 +66,12 @@ updates:
       npm:
         patterns: ['*']
         update-types: ['minor', 'patch']
-    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    open-pull-requests-limit: 3
   - package-ecosystem: npm
     directory: /webV2/admin
     schedule:
@@ -56,7 +81,12 @@ updates:
       npm:
         patterns: ['*']
         update-types: ['minor', 'patch']
-    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    open-pull-requests-limit: 3
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -66,4 +96,25 @@ updates:
       actions:
         patterns: ['*']
         update-types: ['minor', 'patch']
+    open-pull-requests-limit: 1
+  # The images the stack is built from (tflw `M271`, `D1466`). Until this entry nothing read them, and
+  # `nginx:1.27` and `alpine:3.20` were both past their support window when somebody looked. Node stays
+  # on 22, tflw's own floor.
+  - package-ecosystem: docker
+    directories:
+      - /apiV2
+      - /inventory-service
+      - /nginx
+      - /ops/proxy
+      - /webV2
+      - /webV2/admin
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      docker:
+        patterns: ['*']
+    ignore:
+      - dependency-name: 'node'
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 1

@@ -123,21 +123,24 @@ try {
 // The whole `env` is rebuilt rather than mutated: `delete process.env.DISPLAY` would leak into the
 // cleanup below and into anything this script is chained after.
 {
-  const { DISPLAY: _display, ...noDisplay } = process.env;
+  // Both doors, since Chromium 161 (`M271`): with no `DISPLAY` it looks for a Wayland socket, by name in
+  // `WAYLAND_DISPLAY` and otherwise at `$XDG_RUNTIME_DIR/wayland-0`, so on a machine with a Wayland
+  // desktop taking `DISPLAY` away alone still left it a screen.
+  const { DISPLAY: _x11, WAYLAND_DISPLAY: _wayland, XDG_RUNTIME_DIR: _runtimeDir, ...noDisplay } = process.env;
   writeFileSync(SCRATCH_PATH, INITIAL_CONTENT);
   const blind = startWatch([], noDisplay);
   try {
     await blind.waitForRunsCompleted(1, 90000);
     const passed = /PASS 1\/1 passed/.test(blind.output());
     ok(
-      'with DISPLAY unset the watched run FAILS — proving the run above needed a real display, which is what a headed browser means',
+      'with no X11 or Wayland display the watched run FAILS — proving the run above needed a real display, which is what a headed browser means',
       !passed,
       passed ? 'the run passed without a display, so nothing here is launching a headed browser' : '',
     );
   } catch (error) {
     // A timeout is also a pass for this control: no display, no browser, no completed cycle. Said
     // out loud rather than swallowed, because "it threw" and "it asserted" must not look alike.
-    ok('with DISPLAY unset the watched run never completes a cycle — same conclusion, by timeout', true, String(error.message).slice(0, 80));
+    ok('with no X11 or Wayland display the watched run never completes a cycle — same conclusion, by timeout', true, String(error.message).slice(0, 80));
   } finally {
     await blind.stop();
     if (existsSync(SCRATCH_PATH)) unlinkSync(SCRATCH_PATH);
