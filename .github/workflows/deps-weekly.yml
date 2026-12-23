@@ -7,6 +7,9 @@ name: Dependencies, weekly
 # a Monday and by hand — never per pull request, because a deprecation published upstream must not
 # turn an unrelated change red. Exceptions live in `scripts/deprecations-allowlist.json`, each with
 # its reason.
+#
+# tflw `M271` (`D1461`): it also audits the five trees, because in a quiet month no push does, and a red
+# run opens an issue, because tflw's own weekly run was red on four Mondays and nobody saw it.
 on:
   schedule:
     - cron: '0 6 * * 1'
@@ -14,10 +17,11 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   deprecations:
-    name: no deprecated package in any lockfile
+    name: no deprecated package or moderate advisory in any lockfile
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,4 +33,29 @@ jobs:
       - name: No deprecated package in any lockfile
         run: npm run verify:deprecations
       - name: The deprecation scan's controls
+        if: ${{ !cancelled() }}
         run: npm run verify:deprecations:self-test
+      - name: No moderate-or-worse advisory in the root's tree
+        if: ${{ !cancelled() }}
+        run: npm audit --audit-level=moderate
+      - name: No moderate-or-worse advisory in apiV2's tree
+        if: ${{ !cancelled() }}
+        run: npm --prefix apiV2 audit --audit-level=moderate
+      - name: No moderate-or-worse advisory in inventory-service's tree
+        if: ${{ !cancelled() }}
+        run: npm --prefix inventory-service audit --audit-level=moderate
+      - name: No moderate-or-worse advisory in webV2's tree
+        if: ${{ !cancelled() }}
+        run: npm --prefix webV2 audit --audit-level=moderate
+      - name: No moderate-or-worse advisory in webV2/admin's tree
+        if: ${{ !cancelled() }}
+        run: npm --prefix webV2/admin audit --audit-level=moderate
+      - name: The issue step's controls
+        if: ${{ !cancelled() }}
+        run: node scripts/weekly-issue.mjs --self-test
+      # Last, on green and on red, never on a cancelled run (`D1461`). The job keeps its own colour.
+      - name: Open, update or close the issue that says so
+        if: ${{ success() || failure() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/weekly-issue.mjs ${{ job.status }}

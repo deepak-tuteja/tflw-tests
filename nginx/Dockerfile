@@ -2,7 +2,7 @@
 # HTTPS listener + a client-cert-requiring listener in front of the real api, both proxying to
 # it unchanged. Certs are generated fresh at container start (docker-entrypoint.sh), never baked
 # into the image or committed.
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 
 RUN apk add --no-cache openssl
 
