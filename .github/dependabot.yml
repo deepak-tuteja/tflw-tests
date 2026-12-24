@@ -8,8 +8,9 @@
 # Three open npm pull requests per lockfile, not one (tflw `M271`, `D1460`): a major waiting for its own
 # piece of work used to hold the only slot, and the grouped minors and patches behind it — the ones
 # that carry the security fixes — never arrived. It happened in three of these trees at once.
-# TypeScript majors are proposed for `webV2` only: the two Nest services say below what they wait for.
-# `@types/node` stays on the Node the images run (`D1464`).
+# TypeScript majors are proposed for `webV2`. For the two Nest services they are still taken by hand
+# (`D1462`), and the rules below say what they wait for. `@types/node` stays on the Node the images
+# run (`D1464`).
 version: 2
 updates:
   - package-ecosystem: npm
