@@ -82,7 +82,7 @@
     "merge-phases": "node scripts/merge-phases.mjs"
   },
   "dependencies": {
-    "tflw": "file:vendor/tflw-0.1.0.tgz"
+    "tflw": "file:vendor/tflw-0.5.0.tgz"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

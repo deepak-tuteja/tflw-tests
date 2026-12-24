@@ -336,7 +336,7 @@ function inputSteps(report) {
 
 /**
  * **Never `npx tflw`** (`M115-03`, and `scripts/exec.mjs`'s D9). `npx` resolves this suite's
- * *vendored* `tflw-0.1.0.tgz`, which predates the entire pentest arc — a grader run through it would
+ * *vendored* tarball, which predates the entire pentest arc — a grader run through it would
  * report that none of the four rules exist and be perfectly happy about it.
  */
 const TFLW_BIN = resolveTflw('branch', { label: 'verify-input-acceptance' }).entry;

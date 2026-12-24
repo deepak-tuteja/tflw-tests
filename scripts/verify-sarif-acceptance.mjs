@@ -138,7 +138,7 @@ function rootEnv() {
 }
 const CHILD_ENV = { ...rootEnv(), ...process.env };
 
-/** **The BRANCH build, declared** (`M115-03`, closed by M141): `npx tflw` would resolve the vendored `tflw-0.1.0.tgz`, which
+/** **The BRANCH build, declared** (`M115-03`, closed by M141): `npx tflw` would resolve the vendored tarball, which
  *  predates the whole pentest arc and would grade a document it cannot produce. */
 const TFLW_BIN = resolveTflw('branch', { label: 'verify-sarif-acceptance' }).entry;
 
