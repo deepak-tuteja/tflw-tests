@@ -315,6 +315,9 @@ const FILE_FIXTURES = {
   // tflw `G10` (`D1384`): a `rows` line asking a finished row about its page. A line counting the
   // rows' statuses sits beside it and checks clean.
   TF096: 'rows-page-subject.tflw',
+  // tflw M277 — a check that looked at nothing does not pass (D1491, D1498).
+  TF098: 'nothing-asserted.tflw',
+  TF099: 'empty-data-table.tflw',
 };
 
 for (const [code, file] of Object.entries(FILE_FIXTURES)) {

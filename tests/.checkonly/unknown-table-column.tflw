@@ -13,3 +13,4 @@ with each
   | "Pen" | 1.5  |
 test "creates {name} at {prcie}"
   api POST /products body { name: {name}, price: {price} }
+  expect status equals 201

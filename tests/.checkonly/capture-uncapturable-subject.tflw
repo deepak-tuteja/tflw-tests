@@ -27,6 +27,7 @@
 
 test "the four subjects that cannot be bound to a name"
   api GET /health
+  expect status equals 200
   # Reports connection outcome; it is a matcher subject, never a value.
   capture request as r
   # The `of` modifier is what does it — `status` alone would be legal, see below.

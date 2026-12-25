@@ -3816,7 +3816,7 @@ if (wanted('C115') || wanted('C116') || wanted('C117')) {
         const absent = step(red, 'x-echo-absent');
         recall('C116', pass?.ok === true, `four header expectations held on one response (got ok=${pass?.ok})`);
         recall('C116', step(pass, '"X-Echo-Kind"')?.ok === true, 'the mixed-case name reads the same header — the name is folded before the lookup');
-        recall('C116', red?.ok === false && /but got undefined$/.test(absent?.detail ?? ''), `a header the response does not carry reads as absent, not as \`""\` (got: ${absent?.detail ?? 'no detail'})`);
+        recall('C116', red?.ok === false && /but there is no header "x-echo-absent" to compare — it is missing$/.test(absent?.detail ?? ''), `a header the response does not carry reads as absent, not as \`""\` (got: ${absent?.detail ?? 'no detail'})`);
         precision('C116', step(pass, '"x-echo-other"')?.ok === true && step(pass, '"content-type"')?.ok === true, 'the second echoed header and `content-type` are each read by their own name — a read that returned the first header for every name would fail both');
       }
       if (wanted('C117')) {

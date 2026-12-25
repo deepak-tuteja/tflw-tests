@@ -41,6 +41,7 @@ test "a leak guard that passes without asserting anything"
 
 test "the legal neighbours the rule must not touch"
   api GET /health
+  expect status equals 200
   # Two scripts, one string, no mixed word — a bilingual label, not a spoof.
   log "Willkommen — добро пожаловать"
   # Latin + Han in one word: Han has no Latin lookalikes.

@@ -1,0 +1,9 @@
+# empty-data-table.tflw — CHECK-ONLY FIXTURE (tflw M277, `D1498`): `with each from` a CSV that holds a
+# header and no rows — `TF099`. The test would never run, and its run would report nothing wrong.
+#
+# Run explicitly (dot-directory — see bad-keyword.tflw's header for why):
+#   npx tflw check tests/.checkonly/empty-data-table.tflw
+with each from "./header-only.csv"
+test "health {n}"
+  api GET /health
+  expect status equals 200
