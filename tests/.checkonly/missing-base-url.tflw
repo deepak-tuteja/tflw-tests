@@ -42,6 +42,7 @@ test "open needs a web base URL"
 
 test "an un-prefixed api line needs the default api base URL"
   api GET /health
+  expect status equals 200
 
 test "a named service resolves without the default, and an absolute schema source needs nothing"
   api orders GET /health

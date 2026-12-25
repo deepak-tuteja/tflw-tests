@@ -29,9 +29,11 @@
 
 test "a service and an absolute URL, each naming a different base"
   api inventory GET https://other.example/warehouses
+  expect status equals 200
 
 test "the neighbours the rule must not touch"
   # A service with a relative path — the ordinary multi-service shape.
   api inventory GET /warehouses
   # An absolute URL with no service — unportable (TF057), but not contradictory.
   api GET https://api.example.com/orders
+  expect status equals 200

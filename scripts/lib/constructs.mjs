@@ -2692,7 +2692,7 @@ export const PLANTS = [
       + 'under the mixed-case name `"X-Echo-Kind"`, `"x-echo-other" equals "beta"`, and `"content-type" '
       + 'contains "json"`. The mixed-case leg is the row: tflw stores response headers lowercased and '
       + 'folds the written name before the lookup, so a read that stopped folding fails exactly that leg '
-      + 'and no other. In a second test, `header "x-echo-absent" equals ""` **fails with `got undefined`** '
+      + 'and no other. In a second test, `header "x-echo-absent" equals ""` **fails with `there is no header … to compare`** '
       + '— a header the response does not carry is absent, not empty, and a read that defaulted to `""` '
       + 'would pass it.',
     catches: 'a header lookup that is case-sensitive, that reads the wrong header, or that turns absence into an empty string.',

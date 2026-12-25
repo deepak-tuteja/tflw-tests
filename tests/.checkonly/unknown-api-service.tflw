@@ -8,3 +8,4 @@
 
 test "a typo'd named api service"
   api roott GET /health
+  expect status equals 200

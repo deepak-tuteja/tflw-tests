@@ -39,6 +39,7 @@
 
 test "an absolute api target"
   api GET https://api.example.com/orders
+  expect status equals 200
 
 test "an absolute browser target — the form that used to be silently concatenated"
   open "https://example.com/checkout"

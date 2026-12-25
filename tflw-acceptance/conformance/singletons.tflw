@@ -57,3 +57,4 @@ test "a comparison accepts a number"
 
 test "a typo under the reserved scheme is refused by name, written to fail"
   api GET tflw://demoo/health
+  expect status equals 200

@@ -7,3 +7,4 @@
 
 test "a malformed upload content type"
   api POST /uploads upload "./f.png" as "avatar" type "imagepng"
+  expect status equals 201

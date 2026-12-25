@@ -1,0 +1,12 @@
+# nothing-asserted.tflw — CHECK-ONLY FIXTURE (tflw M277, `D1491`): a test that sends a request and
+# asserts nothing — `TF098`. It would pass whatever the server answered. The second test asks only
+# whether the server is up, and saying so is enough.
+#
+# Run explicitly (dot-directory — see bad-keyword.tflw's header for why):
+#   npx tflw check tests/.checkonly/nothing-asserted.tflw
+test "sends a request and says nothing about the answer"
+  api GET /health
+
+test "asks only whether the server is up"
+  api GET /health
+  expect status is less than 500
