@@ -2,7 +2,7 @@
   "name": "testflow-tests",
   "version": "0.1.0",
   "private": true,
-  "description": "Purpose-built realistic e-commerce API (NestJS+Postgres, Dockerized) for tflw (testFlow) \u2014 its dogfood/acceptance target and DSL gap-discovery instrument.",
+  "description": "Purpose-built realistic e-commerce API (NestJS+Postgres, Dockerized) for tflw (testFlow) — its dogfood/acceptance target and DSL gap-discovery instrument.",
   "type": "module",
   "repository": {
     "type": "git",
@@ -82,7 +82,7 @@
     "merge-phases": "node scripts/merge-phases.mjs"
   },
   "dependencies": {
-    "tflw": "file:vendor/tflw-0.5.0.tgz"
+    "tflw": "file:vendor/tflw-0.6.0.tgz"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
