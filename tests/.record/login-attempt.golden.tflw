@@ -1,5 +1,5 @@
 test "a recorded sign-in attempt"
   open "/login"
-  fill css "#email" with "nobody@example.com"
-  fill css "#password" with "not-the-password"
+  fill field "Email" with "nobody@example.com"
+  fill field "Password" with env(PASSWORD)
   click button "Log in"
