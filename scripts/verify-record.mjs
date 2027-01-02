@@ -16,20 +16,24 @@
 //
 // `--update` rewrites the golden from this run, for a deliberate change to what the recorder prints.
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { resolveTflw } from './lib/tflw-bin.mjs';
+import { RELEASED_ENTRY, resolveTflw } from './lib/tflw-bin.mjs';
 import { urls } from './lib/stack-ports.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CLI_ENTRY = resolveTflw('released', { label: 'verify-record' }).entry;
 const WEB = urls().TFLW_WEB_BASE;
 const START = `${WEB}/login`;
-const GOLDEN = path.join(ROOT, 'tests', '.record', 'login-attempt.golden.tflw');
+// 0.6.2 and 0.6.3 wrote a typed password down and named fields by their selector. While one of them is the
+// vendored one it is held to what it printed; the next bump takes these lines and that file away.
+const OLD = CLI_ENTRY === RELEASED_ENTRY && /\b0\.6\.[23]\b/.test(spawnSync('node', [CLI_ENTRY, '--version'], { encoding: 'utf8' }).stdout);
+const GOLDEN = path.join(ROOT, 'tests', '.record', OLD ? 'login-attempt.0.6.2.golden.tflw' : 'login-attempt.golden.tflw');
+const TYPED = 'not-the-password';
 const UPDATE = process.argv.includes('--update');
 
 let violations = 0;
@@ -79,7 +83,7 @@ const page = driver.contexts().flatMap((c) => c.pages()).find((p) => p.url().sta
 ok('the recorded page is reachable through the endpoint', page !== undefined, driver.contexts().flatMap((c) => c.pages()).map((p) => p.url()).join(', '));
 if (page) {
   await page.getByLabel('Email').fill('nobody@example.com');
-  await page.getByLabel('Password').fill('not-the-password');
+  await page.getByLabel('Password').fill(TYPED);
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
   await page.getByText('invalid email or password').waitFor();
   // Let the recorder's queue drain: it resolves each locator against the live page after the fact.
@@ -103,6 +107,9 @@ const steps = stdout.split('\n').filter((l) => l.trim() !== '');
 ok('stdout carries steps and nothing else — no banner, no endpoint line', !/recording |ready —|devtools:/.test(stdout), stdout);
 ok('the gestures were recorded (a fill per field and the click)', steps.length >= 3, stdout);
 
+// The password is in neither stream, and the step names a secret in its place.
+if (!OLD) ok('the typed password is written nowhere', !`${stdout}${stderr}`.includes(TYPED) && stdout.includes('env(PASSWORD)'), `${stdout}${stderr}`);
+
 // 3. The steps, as a test: they check and they run. A copy of this project's config beside them,
 //    in a scratch directory, so the run's report does not land in the sweep's `report/`.
 const recorded = `test "a recorded sign-in attempt"\n${steps.map((l) => `  ${l}`).join('\n')}\n`;
@@ -114,6 +121,11 @@ try {
   if (existsSync(path.join(ROOT, '.env'))) copyFileSync(path.join(ROOT, '.env'), path.join(scratch, '.env'));
   if (existsSync(path.join(ROOT, 'nginx', 'certs'))) cpSync(path.join(ROOT, 'nginx', 'certs'), path.join(scratch, 'nginx', 'certs'), { recursive: true });
   writeFileSync(path.join(scratch, 'recorded.tflw'), recorded);
+  // What the recorder asks its user to do: declare the name, and put the value in `.env`.
+  if (recorded.includes('env(PASSWORD)')) {
+    appendFileSync(path.join(scratch, 'tflw.config'), '\nrequire env PASSWORD\n');
+    appendFileSync(path.join(scratch, '.env'), `\nPASSWORD=${TYPED}\n`);
+  }
   const check = spawnSync('node', [CLI_ENTRY, 'check', 'recorded.tflw'], { cwd: scratch, encoding: 'utf8' });
   ok('`tflw check` accepts the recording', check.status === 0, `${check.stdout}${check.stderr}\n--- recorded.tflw ---\n${recorded}`);
   const run = spawnSync('node', [CLI_ENTRY, 'run', 'recorded.tflw', '--no-color'], { cwd: scratch, encoding: 'utf8', env: process.env });
