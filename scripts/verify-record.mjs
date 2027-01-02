@@ -29,9 +29,9 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const CLI_ENTRY = resolveTflw('released', { label: 'verify-record' }).entry;
 const WEB = urls().TFLW_WEB_BASE;
 const START = `${WEB}/login`;
-// 0.6.2 wrote a typed password down and named fields by their selector. While that release is the
+// 0.6.2 and 0.6.3 wrote a typed password down and named fields by their selector. While one of them is the
 // vendored one it is held to what it printed; the next bump takes these lines and that file away.
-const OLD = CLI_ENTRY === RELEASED_ENTRY && /\b0\.6\.2\b/.test(spawnSync('node', [CLI_ENTRY, '--version'], { encoding: 'utf8' }).stdout);
+const OLD = CLI_ENTRY === RELEASED_ENTRY && /\b0\.6\.[23]\b/.test(spawnSync('node', [CLI_ENTRY, '--version'], { encoding: 'utf8' }).stdout);
 const GOLDEN = path.join(ROOT, 'tests', '.record', OLD ? 'login-attempt.0.6.2.golden.tflw' : 'login-attempt.golden.tflw');
 const TYPED = 'not-the-password';
 const UPDATE = process.argv.includes('--update');
